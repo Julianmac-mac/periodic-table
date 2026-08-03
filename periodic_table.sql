@@ -16,29 +16,20 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
-DROP DATABASE periodic_table;
---
--- Name: periodic_table; Type: DATABASE; Schema: -; Owner: postgres
---
-
-CREATE DATABASE periodic_table WITH TEMPLATE = template0 ENCODING = 'UTF8' LC_COLLATE = 'C.UTF-8' LC_CTYPE = 'C.UTF-8';
-
-
-ALTER DATABASE periodic_table OWNER TO postgres;
-
-\connect periodic_table
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
+ALTER TABLE ONLY public.properties DROP CONSTRAINT properties_types_type_id_fkey;
+ALTER TABLE ONLY public.properties DROP CONSTRAINT properties_elements_atomic_number_fkey;
+ALTER TABLE ONLY public.types DROP CONSTRAINT types_pkey;
+ALTER TABLE ONLY public.properties DROP CONSTRAINT properties_pkey;
+ALTER TABLE ONLY public.properties DROP CONSTRAINT properties_atomic_number_key;
+ALTER TABLE ONLY public.elements DROP CONSTRAINT elements_symbol_key;
+ALTER TABLE ONLY public.elements DROP CONSTRAINT elements_pkey;
+ALTER TABLE ONLY public.elements DROP CONSTRAINT elements_name_key;
+ALTER TABLE ONLY public.elements DROP CONSTRAINT elements_atomic_number_key;
+ALTER TABLE public.types ALTER COLUMN type_id DROP DEFAULT;
+DROP SEQUENCE public.types_type_id_seq;
+DROP TABLE public.types;
+DROP TABLE public.properties;
+DROP TABLE public.elements;
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -62,7 +53,6 @@ ALTER TABLE public.elements OWNER TO freecodecamp;
 
 CREATE TABLE public.properties (
     atomic_number integer NOT NULL,
-    type character varying(30),
     atomic_mass numeric NOT NULL,
     melting_point_celsius numeric NOT NULL,
     boiling_point_celsius numeric NOT NULL,
@@ -117,43 +107,47 @@ ALTER TABLE ONLY public.types ALTER COLUMN type_id SET DEFAULT nextval('public.t
 -- Data for Name: elements; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.elements VALUES (1, 'H', 'Hydrogen');
-INSERT INTO public.elements VALUES (2, 'He', 'Helium');
-INSERT INTO public.elements VALUES (3, 'Li', 'Lithium');
-INSERT INTO public.elements VALUES (4, 'Be', 'Beryllium');
-INSERT INTO public.elements VALUES (5, 'B', 'Boron');
-INSERT INTO public.elements VALUES (6, 'C', 'Carbon');
-INSERT INTO public.elements VALUES (7, 'N', 'Nitrogen');
-INSERT INTO public.elements VALUES (8, 'O', 'Oxygen');
-INSERT INTO public.elements VALUES (1000, 'Mt', 'moTanium');
-INSERT INTO public.elements VALUES (9, 'F', 'Fluorine');
-INSERT INTO public.elements VALUES (10, 'Ne', 'Neon');
+COPY public.elements (atomic_number, symbol, name) FROM stdin;
+1	H	Hydrogen
+2	He	Helium
+3	Li	Lithium
+4	Be	Beryllium
+5	B	Boron
+6	C	Carbon
+7	N	Nitrogen
+8	O	Oxygen
+9	F	Fluorine
+10	Ne	Neon
+\.
 
 
 --
 -- Data for Name: properties; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.properties VALUES (8, 'nonmetal', 15.999, -218, -183, 1);
-INSERT INTO public.properties VALUES (7, 'nonmetal', 14.007, -210.1, -195.8, 1);
-INSERT INTO public.properties VALUES (6, 'nonmetal', 12.011, 3550, 4027, 1);
-INSERT INTO public.properties VALUES (2, 'nonmetal', 4.0026, -272.2, -269, 1);
-INSERT INTO public.properties VALUES (1, 'nonmetal', 1.008, -259.1, -252.9, 1);
-INSERT INTO public.properties VALUES (4, 'metal', 9.0122, 1287, 2470, 2);
-INSERT INTO public.properties VALUES (3, 'metal', 6.94, 180.54, 1342, 2);
-INSERT INTO public.properties VALUES (1000, 'metalloid', 1, 10, 100, 3);
-INSERT INTO public.properties VALUES (5, 'metalloid', 10.81, 2075, 4000, 3);
-INSERT INTO public.properties VALUES (9, 'nonmetal', 18.998, -220, -188.1, 1);
-INSERT INTO public.properties VALUES (10, 'nonmetal', 20.18, -248.6, -246.1, 1);
+COPY public.properties (atomic_number, atomic_mass, melting_point_celsius, boiling_point_celsius, type_id) FROM stdin;
+8	15.999	-218	-183	1
+7	14.007	-210.1	-195.8	1
+6	12.011	3550	4027	1
+2	4.0026	-272.2	-269	1
+1	1.008	-259.1	-252.9	1
+4	9.0122	1287	2470	2
+3	6.94	180.54	1342	2
+5	10.81	2075	4000	3
+9	18.998	-220	-188.1	1
+10	20.18	-248.6	-246.1	1
+\.
 
 
 --
 -- Data for Name: types; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.types VALUES (1, 'nonmetal');
-INSERT INTO public.types VALUES (2, 'metal');
-INSERT INTO public.types VALUES (3, 'metalloid');
+COPY public.types (type_id, type) FROM stdin;
+1	nonmetal
+2	metal
+3	metalloid
+\.
 
 
 --
